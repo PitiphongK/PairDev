@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
+import {
+  ConnectionTimeoutError,
+} from 'redis';
 
 import { getRedis } from '@/app/lib/redis/client'
 import { generateRoomCode, isValidRoomCode } from '@/app/utils/roomCode'
@@ -92,6 +95,9 @@ export async function POST(request: NextRequest) {
     )
   } catch (err) {
     console.error('POST /api/rooms failed', err)
+    if (err instanceof ConnectionTimeoutError) {
+      return NextResponse.json({ error: 'Connection Timeout'}, {status: 500});
+    }
     return NextResponse.json(
       { error: 'Internal Server Error' },
       { status: 500 }

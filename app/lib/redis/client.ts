@@ -18,7 +18,9 @@ export async function getRedis(): Promise<RedisClient> {
       throw new Error('REDIS_URL is not set')
     }
 
-    const client = createClient({ url })
+    const client = createClient({ url, socket: { 
+      connectTimeout: 2_000}
+    })
     client.on('error', (err) => console.error('Redis Client Error', err))
 
     globalForRedis.redisClient = client
